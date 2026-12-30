@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-neutral: #f8fafc;
+  --text-navy: #0f172a;
+  --primary-blue: #2563eb;
+}
+
+body {
+  background-color: var(--bg-neutral);
+  color: var(--text-navy);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
