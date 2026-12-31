@@ -1,11 +1,19 @@
-databases:
-  - name: signalwatch-db
-    databaseName: signalwatch
-    user: signalwatch
+# Zero-cost topology: a single Render FREE web service runs the API,
+# the Celery worker, and the Celery beat scheduler together (see
+# backend/scripts/start.sh) so no paid "background worker" service is
+# needed. Postgres and Redis are NOT provisioned here because Render's
+# own free Postgres/Redis expire after 30 days — point DATABASE_URL and
+# REDIS_URL (below) at a permanent free Neon Postgres and Upstash Redis
+# instance instead, created separately.
+services:
+  - type: web
+    name: signalwatch-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: sh scripts/start.sh
     plan: free
-
-envVarGroups:
-  - name: signalwatch-shared
+    healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
         value: production
@@ -24,48 +32,6 @@ envVarGroups:
       - key: FRONTEND_ORIGIN
         value: "http://localhost:3000"
       - key: DATABASE_URL
-        fromDatabase:
-          name: signalwatch-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
-        fromService:
-          type: redis
-          name: signalwatch-redis
-          property: connectionString
-
-services:
-  - type: redis
-    name: signalwatch-redis
-    plan: free
-    ipAllowList: []
-
-  - type: web
-    name: signalwatch-api
-    runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
-    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
-    plan: free
-    healthCheckPath: /api/v1/health
-    envVars:
-      - fromGroup: signalwatch-shared
-
-  - type: worker
-    name: signalwatch-worker
-    runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
-    dockerCommand: celery -A app.core.celery_app:celery_app worker --loglevel=info
-    plan: starter
-    envVars:
-      - fromGroup: signalwatch-shared
-
-  - type: worker
-    name: signalwatch-beat
-    runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
-    dockerCommand: celery -A app.core.celery_app:celery_app beat --loglevel=info
-    plan: starter
-    envVars:
-      - fromGroup: signalwatch-shared
+        sync: false
