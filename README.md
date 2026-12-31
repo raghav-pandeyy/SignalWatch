@@ -48,6 +48,12 @@ docker compose up --build
 - Backend API Docs: `http://localhost:8000/api/v1/docs`
 - Health Check: `http://localhost:8000/api/v1/health`
 
+### Live Deployment
+
+- Frontend: https://signalwatch-frontend.vercel.app
+- Backend API Docs: https://signalwatch-api-nmfx.onrender.com/api/v1/docs
+- Health Check: https://signalwatch-api-nmfx.onrender.com/api/v1/health
+
 ### Seed Demonstration Data
 ```bash
 cd backend
